@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <title>MandalaGLAS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MandalaGLAS">
+    <meta name="theme-color" content="#15121e">
+    <meta name="description" content="Mandalas aus buntem Glas: färben, zeichnen, zum Klingen bringen.">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="img/app-180.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="img/app-192.png">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+    <canvas id="fenster" aria-label="Glasfenster"></canvas>
+    <div id="flaeche" hidden></div>
+
+    <section id="start" class="seite">
+        <header><h1>Mandala<span>GLAS</span></h1><p>Buntes Glas, Licht und leise Töne</p></header>
+        <nav>
+            <button type="button" class="scheibe gross" id="t-vorlagen" style="--f:#2450c8;--g:#5ca4ff"><span>Fenster färben</span></button>
+            <button type="button" class="scheibe gross" id="t-zeichnen" style="--f:#b01c48;--g:#ff6f88"><span>Selbst zeichnen</span></button>
+            <button type="button" class="scheibe" id="t-galerie" style="--f:#1c7c58;--g:#5cd49c"><span>Galerie</span></button>
+            <button type="button" class="scheibe" id="t-weiter" style="--f:#a86414;--g:#ffc860" hidden><span>Weiter</span></button>
+        </nav>
+        <button type="button" class="rund" id="t-mehr" aria-label="Einstellungen"></button>
+    </section>
+
+    <section id="vorlagen" class="seite rolle" hidden>
+        <div class="kopf"><button type="button" class="rund heim" aria-label="Zurück"></button><h2>Welches Fenster?</h2></div>
+        <div id="gruppen" role="tablist"></div>
+        <div id="karten"></div>
+    </section>
+
+    <section id="galerie" class="seite rolle" hidden>
+        <div class="kopf"><button type="button" class="rund heim" aria-label="Zurück"></button><h2>Galerie</h2></div>
+        <div id="werke"></div>
+    </section>
+
+    <section id="glas" hidden>
+        <button type="button" class="rund ecke lo" id="g-heim" aria-label="Zurück"></button>
+        <div class="ecke ro"><button type="button" class="rund" id="g-zurueck" aria-label="Rückgängig"></button><button type="button" class="rund" id="g-vor" aria-label="Wieder vor"></button></div>
+        <button type="button" class="rund ecke lu" id="g-lupe" aria-label="Nah heran"></button>
+        <button type="button" class="rund ecke ru" id="g-bild" aria-label="Bild und Druck"></button>
+        <aside id="werk">
+            <h2 id="titel"></h2>
+            <div id="reiter" role="tablist"></div>
+            <div id="inhalt"></div>
+        </aside>
+    </section>
+    <p id="hauch" class="weg" role="status"></p>
+
+    <dialog id="mehr">
+        <h2>Einstellungen</h2>
+        <label><input type="checkbox" id="e-ton"> Töne</label>
+        <label><input type="checkbox" id="e-musik"> Ruhige Musik im Hintergrund</label>
+        <label>Bildqualität <select id="e-guete"><option value="auto">Automatisch</option><option value="hoch">Hoch</option><option value="spar">Sparsam</option></select></label>
+        <p class="leise" id="e-version"></p>
+        <div class="knoepfe"><button type="button" id="e-nutzung" hidden>Nutzung ansehen</button><button type="button" id="e-zu" class="gold">Fertig</button></div>
+    </dialog>
+    <dialog id="bilder"><h2>Bild und Druck</h2><div class="wahlen" id="bildwahl"></div><div class="knoepfe"><button type="button" id="b-zu" class="gold">Schließen</button></div></dialog>
+    <dialog id="frage"><p id="fragetext"></p><div class="knoepfe"><button type="button" id="f-nein">Abbrechen</button><button type="button" id="f-ja" class="gold">Ja</button></div></dialog>
+    <div id="druck"></div>
+
+    <script src="js/kern.js"></script>
+    <script src="js/frisch.js"></script>
+    <script src="js/nutzung.js"></script>
+    <script src="js/nutzung-app.js"></script>
+    <script type="module" src="js/start.js"></script>
+</body>
+</html>
