@@ -16,13 +16,31 @@ export class Karten {
     leer(farbe = '#c8d4e4') { for (const x of [this.f, this.k]) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = x === this.f ? farbe : '#000'; x.fillRect(0, 0, this.n, this.n); x.restore(); } }
     /** F: { index: [hex, kind] } */
     fenster(L, F) {
-        this.leer(); const w = bleibreite(L.length); for (let i = 0; i < L.length; i++) { const p = this.pfad(L[i].d), c = F[i]; this.f.fillStyle = c ? c[0] : '#c8d4e4'; this.f.fill(p, 'evenodd'); this.k.fillStyle = `rgb(0,${zufall(i) * 255 | 0},${(c ? GNR[c[1]] || 1 : 0) * 40})`; this.k.fill(p, 'evenodd'); this.blei(p, w); }
+        this.leer(); const w = bleibreite(L.length); let jetzt = null; const schnitt = d => { d = d || null; if (d === jetzt) { return; } for (const x of [this.f, this.k]) { if (jetzt) { x.restore(); } if (d) { x.save(); x.clip(this.pfad(d), 'evenodd'); } } jetzt = d; };      // neighbours with the same edge share one cut
+        for (let i = 0; i < L.length; i++) {
+            const f = L[i], p = this.pfad(f.d), c = F[i]; schnitt(f.clip); this.f.fillStyle = c ? c[0] : '#c8d4e4'; this.f.fill(p, 'evenodd'); this.k.fillStyle = `rgb(0,${zufall(i) * 255 | 0},${(c ? GNR[c[1]] || 1 : 0) * 40})`; this.k.fill(p, 'evenodd'); this.blei(p, w);
+            for (const z of f.zu || []) { const q = this.pfad(z.d); schnitt(z.clip); if (z.c) { this.f.fillStyle = z.c; this.f.fill(q, 'evenodd'); this.k.fillStyle = 'rgb(0,60,40)'; this.k.fill(q, 'evenodd'); } if (z.w) { this.blei(q, w * z.w); } }
+        } schnitt(null);
     }
     blei(p, w) { for (const [b, h] of [[1, 95], [.70, 180], [.36, 250]]) { this.k.lineWidth = w * b; this.k.strokeStyle = `rgb(${h},128,0)`; this.k.stroke(p); } }
 }
+/** marks the fields nobody can touch because others lie on top (still = not needed for a finished window) */
+export function schau(L) {
+    const G = 500, c = document.createElement('canvas'); c.width = c.height = G; const x = c.getContext('2d', { alpha: false, willReadFrequently: true }), hex = i => `rgb(${(i & 15) * 16 + 8},${(i >> 4 & 15) * 16 + 8},${(i >> 8 & 15) * 16 + 8})`; x.setTransform(G / 1000, 0, 0, G / 1000, G / 2, G / 2);
+    L.forEach((f, i) => { if (f.clip) { x.save(); x.clip(new Path2D(f.clip), 'evenodd'); } x.fillStyle = hex(i + 1); x.fill(new Path2D(f.d), 'evenodd'); if (f.clip) { x.restore(); } }); const d = x.getImageData(0, 0, G, G).data, n = new Uint32Array(4096); for (let j = 0; j < G; j++) { for (let i = 0; i < G; i++) { if (Math.hypot(i - G / 2, j - G / 2) > 238) { continue; } const o = (j * G + i) * 4; if ((d[o] & 15) === 8 && (d[o + 1] & 15) === 8 && (d[o + 2] & 15) === 8) { n[(d[o] >> 4) + (d[o + 1] >> 4) * 16 + (d[o + 2] >> 4) * 256]++; } } } L.forEach((f, i) => { f.platz = n[i + 1]; f.still = f.still || n[i + 1] < 26; }); return L;
+}
 /** flat picture for lists, print and SVG: fields with their colours */
-export function alsSvg(L, F, art = 'farbe', blei = '#1c1826') { const u = art === 'umriss', w = bleibreite(L.length); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000" width="1000" height="1000"><defs><clipPath id="r"><circle r="482"/></clipPath></defs><g clip-path="url(#r)" stroke="${u ? '#222' : blei}" stroke-width="${u ? 2.2 : w}" stroke-linejoin="round" fill-rule="evenodd">${L.map((f, i) => `<path d="${f.d}" fill="${u ? '#fff' : F[i] ? F[i][0] : '#e4e8f0'}"/>`).join('')}</g><circle r="484" fill="none" stroke="${u ? '#222' : blei}" stroke-width="${u ? 3 : 14}"/></svg>`; }
-export function kleinbild(x, L, F, g) { const s = g / 1000; x.save(); x.setTransform(s, 0, 0, s, g / 2, g / 2); x.beginPath(); x.arc(0, 0, 482, 0, 7); x.clip(); x.lineJoin = 'round'; x.lineWidth = Math.max(6, bleibreite(L.length)); x.strokeStyle = '#16121e'; L.forEach((f, i) => { const p = new Path2D(f.d); x.fillStyle = F[i] ? F[i][0] : '#dfe5ee'; x.fill(p, 'evenodd'); x.stroke(p); }); const v = x.createRadialGradient(-120, -150, 20, -60, -80, 620); v.addColorStop(0, 'rgba(255,255,255,.42)'); v.addColorStop(.45, 'rgba(255,255,255,.04)'); v.addColorStop(1, 'rgba(10,4,30,.42)'); x.fillStyle = v; x.fillRect(-500, -500, 1000, 1000); x.restore(); x.save(); x.setTransform(s, 0, 0, s, g / 2, g / 2); x.lineWidth = 16; x.strokeStyle = '#b89458'; x.beginPath(); x.arc(0, 0, 486, 0, 7); x.stroke(); x.restore(); }
+export function alsSvg(L, F, art = 'farbe', blei = '#1c1826') {
+    const u = art === 'umriss', w = u ? 2.2 : bleibreite(L.length), C = new Map(), clip = d => { if (!d) { return ''; } if (!C.has(d)) { C.set(d, 'c' + C.size); } return ` clip-path="url(#${C.get(d)})"`; }, zu = z => { const fuell = z.c ? (u && z.c !== '#1a1622' ? '#fff' : z.c) : 'none', strich = z.w ? ` stroke-width="${r2(w * z.w)}"` : ' stroke="none"'; return `<path d="${z.d}" fill="${fuell}"${strich}${clip(z.clip)}/>`; }, r2 = x => Math.round(x * 100) / 100;
+    const t = L.map((f, i) => `<path d="${f.d}" fill="${u ? '#fff' : F[i] ? F[i][0] : '#e4e8f0'}"${clip(f.clip)}/>${(f.zu || []).map(zu).join('')}`).join('');
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000" width="1000" height="1000"><defs><clipPath id="r"><circle r="482"/></clipPath>${[...C].map(([d, n]) => `<clipPath id="${n}"><path d="${d}" clip-rule="evenodd"/></clipPath>`).join('')}</defs><g clip-path="url(#r)" stroke="${u ? '#222' : blei}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd">${t}</g><circle r="484" fill="none" stroke="${u ? '#222' : blei}" stroke-width="${u ? 3 : 14}"/></svg>`;
+}
+export function kleinbild(x, L, F, g) {
+    const s = g / 1000, w = Math.max(6, bleibreite(L.length)); x.save(); x.setTransform(s, 0, 0, s, g / 2, g / 2); x.beginPath(); x.arc(0, 0, 482, 0, 7); x.clip(); x.lineJoin = x.lineCap = 'round'; x.strokeStyle = '#16121e';
+    let jetzt = null; const schnitt = d => { d = d || null; if (d === jetzt) { return; } if (jetzt) { x.restore(); } if (d) { x.save(); x.clip(new Path2D(d), 'evenodd'); } jetzt = d; };
+    L.forEach((f, i) => { schnitt(f.clip); const p = new Path2D(f.d); x.fillStyle = F[i] ? F[i][0] : '#dfe5ee'; x.fill(p, 'evenodd'); x.lineWidth = w; x.stroke(p); for (const z of f.zu || []) { schnitt(z.clip); const q = new Path2D(z.d); if (z.c) { x.fillStyle = z.c; x.fill(q, 'evenodd'); } if (z.w) { x.lineWidth = w * z.w; x.stroke(q); } } }); schnitt(null);
+    const v = x.createRadialGradient(-120, -150, 20, -60, -80, 620); v.addColorStop(0, 'rgba(255,255,255,.42)'); v.addColorStop(.45, 'rgba(255,255,255,.04)'); v.addColorStop(1, 'rgba(10,4,30,.42)'); x.fillStyle = v; x.fillRect(-500, -500, 1000, 1000); x.restore(); x.save(); x.setTransform(s, 0, 0, s, g / 2, g / 2); x.lineWidth = 16; x.strokeStyle = '#b89458'; x.beginPath(); x.arc(0, 0, 486, 0, 7); x.stroke(); x.restore();
+}
 
 /* ---------- noise: soft in red and green, streaks in blue, hammered cells in alpha */
 function rauschen() {

@@ -1,7 +1,7 @@
 {
     "name": "MandalaGLAS",
     "short_name": "MandalaGLAS",
-    "description": "Mandalas aus buntem Glas: färben, zeichnen, zum Klingen bringen.",
+    "description": "Bilder und Mandalas aus buntem Glas: färben, zeichnen, zum Klingen bringen.",
     "lang": "de",
     "start_url": "./",
     "scope": "./",

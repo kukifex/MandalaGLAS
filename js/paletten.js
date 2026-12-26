@@ -1,5 +1,6 @@
-/* paletten.js - sets of coloured glass, eight pieces each */
+/* paletten.js - sets of coloured glass, eight pieces each; the paint box has sixteen, for pictures */
 export const PALETTEN = {
+    'Malkasten': '#d8202c #f4822c #fcd034 #44a848 #1c6440 #24a8a8 #6cbcf0 #2858c8 #7844b4 #f08cb4 #f8d0a8 #9c5c30 #54301c #8c98ac #26242e #fafafc',
     'Alte Kathedrale': '#1f3fb8 #c41e3a #f2b632 #2a8f5c #6b2fa0 #3fa3dc #e8742c #f6ead0',
     'Morgenrot': '#ff8a6b #ffc27a #f25c7a #ffe3b0 #b0508c #6f4fa8 #ff6f4a #fbd0cc',
     'Meerestiefe': '#0b3c78 #1478b4 #2cc0c4 #9ae8dc #14506c #3c5cc8 #f0e4b4 #0a8c94',
@@ -26,9 +27,14 @@ export const PALETTEN = {
     'Blau auf Blau': '#10307c #2058c0 #4c90ec #90c0f8 #083c5c #2c88a8 #6878d8 #dcecff'
 };
 for (const k in PALETTEN) { PALETTEN[k] = PALETTEN[k].split(' '); }
+const hell = f => { const n = parseInt(f.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11; };
+/** a picture in its natural colours; the kinds of glass change with the pieces */
+export function natur(L, arten = ['klar', 'klar', 'gewellt', 'klar', 'hammer']) { const R = [...new Set(L.map(f => f.ring))], F = {}; L.forEach((f, i) => { if (f.f) { F[i] = [f.f, arten[R.indexOf(f.ring) % arten.length]]; } }); return F; }
+/** the colours of a palette on a picture: what was light stays light, what had one colour keeps one colour */
+function umfaerben(L, P, R, arten) { const C = [...new Set(L.map(f => f.f || '#888888'))].sort((a, b) => hell(a) - hell(b)), D = P.slice().sort((a, b) => hell(a) - hell(b)), wahl = new Map(C.map((c, i) => [c, D[Math.max(0, Math.min(D.length - 1, Math.round(i / Math.max(1, C.length - 1) * (D.length - 1) + (R() - .5) * 2.6)))]])), G = new Map(), F = {}; L.forEach((f, i) => { if (!G.has(f.ring)) { G.set(f.ring, arten[R() * arten.length | 0]); } F[i] = [wahl.get(f.f || '#888888'), G.get(f.ring)]; }); return F; }
 /** colours and glass for a whole window: one colour per ring, now and then two in turn. saat = always the same result for the same number */
 export function verteile(L, farben, saat, arten) {
-    let z = (saat * 48271 + 11) % 2147483647 || 1; const R = () => (z = z * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 5; i++) { R(); } const P = farben.slice(); for (let i = P.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [P[i], P[j]] = [P[j], P[i]]; }
+    let z = (saat * 48271 + 11) % 2147483647 || 1; const R = () => (z = z * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 5; i++) { R(); } if (L.some(f => f.f)) { return umfaerben(L, farben, R, arten); } const P = farben.slice(); for (let i = P.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [P[i], P[j]] = [P[j], P[i]]; }
     const dunkel = f => { const n = parseInt(f.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11; }; if (R() < .8) { const D = P.slice().sort((a, b) => dunkel(a) - dunkel(b)), g = D[R() * 3 | 0]; P.splice(P.indexOf(g), 1); P.unshift(g); }
     const ringe = [...new Set(L.map(f => f.ring))], zahl = new Map(); L.forEach(f => zahl.set(f.ring, (zahl.get(f.ring) || 0) + 1)); const wahl = new Map(); ringe.forEach((r, i) => { const n = zahl.get(r); wahl.set(r, [P[i % P.length], n > 5 && n % 2 === 0 && R() < .28 ? P[(i + 3) % P.length] : null, i ? arten[R() * arten.length | 0] : [arten[0], 'klar', 'hammer', 'gewellt'][R() * 4 | 0]]); }); const F = {}; L.forEach((f, i) => { const [a, b, g] = wahl.get(f.ring); F[i] = [b && f.nr % 2 ? b : a, g]; }); return F;
 }
