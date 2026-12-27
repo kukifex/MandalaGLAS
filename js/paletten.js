@@ -28,10 +28,10 @@ export const PALETTEN = {
 };
 for (const k in PALETTEN) { PALETTEN[k] = PALETTEN[k].split(' '); }
 const hell = f => { const n = parseInt(f.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11; };
-/** a picture in its natural colours; the kinds of glass change with the pieces */
-export function natur(L, arten = ['klar', 'klar', 'gewellt', 'klar', 'hammer']) { const R = [...new Set(L.map(f => f.ring))], F = {}; L.forEach((f, i) => { if (f.f) { F[i] = [f.f, arten[R.indexOf(f.ring) % arten.length]]; } }); return F; }
+/** a picture in its natural colours; the kinds of glass change with the pieces, skin (group 'haut') is always opal: hammered glass looks like scales on a face, clear glass like wood */
+export function natur(L, arten = ['klar', 'klar', 'gewellt', 'klar', 'hammer']) { const R = [...new Set(L.map(f => f.ring))], F = {}; L.forEach((f, i) => { if (f.f) { F[i] = [f.f, f.ring === 'haut' ? 'opal' : arten[R.indexOf(f.ring) % arten.length]]; } }); return F; }
 /** the colours of a palette on a picture: what was light stays light, what had one colour keeps one colour */
-function umfaerben(L, P, R, arten) { const C = [...new Set(L.map(f => f.f || '#888888'))].sort((a, b) => hell(a) - hell(b)), D = P.slice().sort((a, b) => hell(a) - hell(b)), wahl = new Map(C.map((c, i) => [c, D[Math.max(0, Math.min(D.length - 1, Math.round(i / Math.max(1, C.length - 1) * (D.length - 1) + (R() - .5) * 2.6)))]])), G = new Map(), F = {}; L.forEach((f, i) => { if (!G.has(f.ring)) { G.set(f.ring, arten[R() * arten.length | 0]); } F[i] = [wahl.get(f.f || '#888888'), G.get(f.ring)]; }); return F; }
+function umfaerben(L, P, R, arten) { const C = [...new Set(L.map(f => f.f || '#888888'))].sort((a, b) => hell(a) - hell(b)), D = P.slice().sort((a, b) => hell(a) - hell(b)), wahl = new Map(C.map((c, i) => [c, D[Math.max(0, Math.min(D.length - 1, Math.round(i / Math.max(1, C.length - 1) * (D.length - 1) + (R() - .5) * 2.6)))]])), G = new Map(), F = {}; L.forEach((f, i) => { if (!G.has(f.ring)) { const a = arten[R() * arten.length | 0]; G.set(f.ring, f.ring === 'haut' ? 'opal' : a); } F[i] = [wahl.get(f.f || '#888888'), G.get(f.ring)]; }); return F; }
 /** colours and glass for a whole window: one colour per ring, now and then two in turn. saat = always the same result for the same number */
 export function verteile(L, farben, saat, arten) {
     let z = (saat * 48271 + 11) % 2147483647 || 1; const R = () => (z = z * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 5; i++) { R(); } if (L.some(f => f.f)) { return umfaerben(L, farben, R, arten); } const P = farben.slice(); for (let i = P.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [P[i], P[j]] = [P[j], P[i]]; }

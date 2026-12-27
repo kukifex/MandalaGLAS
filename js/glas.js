@@ -19,7 +19,7 @@ export class Karten {
         this.leer(); const w = bleibreite(L.length); let jetzt = null; const schnitt = d => { d = d || null; if (d === jetzt) { return; } for (const x of [this.f, this.k]) { if (jetzt) { x.restore(); } if (d) { x.save(); x.clip(this.pfad(d), 'evenodd'); } } jetzt = d; };      // neighbours with the same edge share one cut
         for (let i = 0; i < L.length; i++) {
             const f = L[i], p = this.pfad(f.d), c = F[i]; schnitt(f.clip); this.f.fillStyle = c ? c[0] : '#c8d4e4'; this.f.fill(p, 'evenodd'); this.k.fillStyle = `rgb(0,${zufall(i) * 255 | 0},${(c ? GNR[c[1]] || 1 : 0) * 40})`; this.k.fill(p, 'evenodd'); this.blei(p, w);
-            for (const z of f.zu || []) { const q = this.pfad(z.d); schnitt(z.clip); if (z.c) { this.f.fillStyle = z.c; this.f.fill(q, 'evenodd'); this.k.fillStyle = 'rgb(0,60,40)'; this.k.fill(q, 'evenodd'); } if (z.w) { this.blei(q, w * z.w); } }
+            for (const z of f.zu || []) { const q = this.pfad(z.d); schnitt(z.clip); if (z.c) { this.f.fillStyle = z.c; this.f.fill(q, 'evenodd'); if (!z.c.startsWith('rgba')) { this.k.fillStyle = 'rgb(0,60,40)'; this.k.fill(q, 'evenodd'); } } if (z.w) { this.blei(q, w * z.w); } }
         } schnitt(null);
     }
     blei(p, w) { for (const [b, h] of [[1, 95], [.70, 180], [.36, 250]]) { this.k.lineWidth = w * b; this.k.strokeStyle = `rgb(${h},128,0)`; this.k.stroke(p); } }
@@ -31,7 +31,7 @@ export function schau(L) {
 }
 /** flat picture for lists, print and SVG: fields with their colours */
 export function alsSvg(L, F, art = 'farbe', blei = '#1c1826') {
-    const u = art === 'umriss', w = u ? 2.2 : bleibreite(L.length), C = new Map(), clip = d => { if (!d) { return ''; } if (!C.has(d)) { C.set(d, 'c' + C.size); } return ` clip-path="url(#${C.get(d)})"`; }, zu = z => { const fuell = z.c ? (u && z.c !== '#1a1622' ? '#fff' : z.c) : 'none', strich = z.w ? ` stroke-width="${r2(w * z.w)}"` : ' stroke="none"'; return `<path d="${z.d}" fill="${fuell}"${strich}${clip(z.clip)}/>`; }, r2 = x => Math.round(x * 100) / 100;
+    const u = art === 'umriss', w = u ? 2.2 : bleibreite(L.length), C = new Map(), clip = d => { if (!d) { return ''; } if (!C.has(d)) { C.set(d, 'c' + C.size); } return ` clip-path="url(#${C.get(d)})"`; }, zu = z => { const fuell = !z.c || (u && z.c.startsWith('rgba')) ? 'none' : !u || z.c === '#1a1622' ? z.c : z.s ? '#222' : '#fff', strich = z.w ? ` stroke-width="${r2(w * z.w)}"` : ' stroke="none"'; return `<path d="${z.d}" fill="${fuell}"${strich}${clip(z.clip)}/>`; }, r2 = x => Math.round(x * 100) / 100;
     const t = L.map((f, i) => `<path d="${f.d}" fill="${u ? '#fff' : F[i] ? F[i][0] : '#e4e8f0'}"${clip(f.clip)}/>${(f.zu || []).map(zu).join('')}`).join('');
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000" width="1000" height="1000"><defs><clipPath id="r"><circle r="482"/></clipPath>${[...C].map(([d, n]) => `<clipPath id="${n}"><path d="${d}" clip-rule="evenodd"/></clipPath>`).join('')}</defs><g clip-path="url(#r)" stroke="${u ? '#222' : blei}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd">${t}</g><circle r="484" fill="none" stroke="${u ? '#222' : blei}" stroke-width="${u ? 3 : 14}"/></svg>`;
 }

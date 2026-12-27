@@ -1,8 +1,8 @@
 /* MandalaGLAS - sw.js: offline. Program files are stored at installation, a new version replaces them. Pictures, models and libraries (GROSS)
    have a checksum: they come after the start and stay until exactly that file changes.
    VERSION, STAND and the list are written by tools\Update-Dateilisten.ps1 - do not edit by hand. */
-var VERSION = '1.1.0';
-var STAND = '2382873158';
+var VERSION = '1.2.0';
+var STAND = '4771e04447';
 var KERN = 'mandalaglas-' + VERSION + '-' + STAND;
 var LAGER = 'mandalaglas-gross';
 var GROSS = {
@@ -23,6 +23,7 @@ var LISTE = [
     './',
     'css/app.css',
     'js/bilder.js',
+    'js/figur.js',
     'js/formen.js',
     'js/frisch.js',
     'js/glas.js',
@@ -35,6 +36,7 @@ var LISTE = [
     'js/speicher.js',
     'js/start.js',
     'js/vorlagen.js',
+    'js/zauber.js',
     'js/zeichnung.js',
     'kukifex.json',
     'manifest.webmanifest'

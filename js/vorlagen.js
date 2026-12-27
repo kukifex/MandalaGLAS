@@ -3,6 +3,7 @@
 import { TAU, r1, pol, P, m, linie, FORM, rot, scheibe, GRUND, ausRingen, punkt, rahmen, kreis, N } from './formen.js';
 import { BILDER } from './bilder.js';
 import { MUSTER, wuerfle } from './muster.js';
+import { ZAUBER } from './zauber.js';
 export { TAU, RAND } from './formen.js';
 
 /* ---------- patterns that are not made of rings */
@@ -110,7 +111,7 @@ export const VORLAGEN = [
     V('Schatzkammer', F, [['achteck', 416, 474, 24, 0], ['kugel', 432, 458, 24, 0], ['spitz', 372, 420, 24, 1, .8], ['haus', 292, 372, 16, 0, .92, 1], ['auge', 240, 286, 16, 1, .92], ['kugel', 252, 274, 16, 1], ['drachen', 130, 244, 16, 0, .86, 1], ['sechseck', 78, 140, 8, 1], ['raute', 20, 104, 8, 0, .7], ['kugel', 0, 26, 1]])
 ];
 /* new ones only at the end: saved works know their window by its number */
-VORLAGEN.push(...BILDER, ...MUSTER);
+VORLAGEN.push(...BILDER, ...MUSTER, ...ZAUBER);          // new ones only at the very end: saved works know a window by its number
 /* here the pieces cover the whole ground: it could never be touched, so it is left out */
 const OHNE_GRUND = ['Bienenwabe', 'Penrose', 'Windrad', 'Galaxie', 'Schmetterling', 'Herz im Licht', 'Mond und Berge', 'Segelboot', 'Fische', 'Lebensbaum'], lager = new Map();
 /* natural colours for the first six pictures */
@@ -120,4 +121,4 @@ export function felder(i) {
     if (typeof i === 'object') { return wuerfle(i.w); } if (!lager.has(i)) { const v = VORLAGEN[i], L = v.f ? v.f() : ausRingen(v.r), F = OHNE_GRUND.includes(v.name) ? L.filter(f => f.ring !== 'g') : L; if (NATUR[v.name]) { const R = [...new Set(F.map(f => f.ring))].filter(x => x !== 'r'), C = NATUR[v.name].split(' '); F.forEach(f => { const k = R.indexOf(f.ring); f.f = N[f.ring === 'r' ? 'dblau' : C[k] || ['gruen', 'hgruen', 'gelb', 'or'][k % 4]]; }); } lager.set(i, F); } return lager.get(i);
 }
 /** the groups in the order of the list: pictures and patterns apart */
-export const GRUPPEN = { bilder: ['Leichte Bilder', 'Tiere', 'Vögel und Falter', 'Meer', 'Dinos und Drachen', 'Fahrzeuge', 'Märchen', 'Weltall', 'Leckereien', 'Garten', 'Orte', 'Durchs Jahr'], muster: [E, K, BL, S, G, 'Mosaik', 'Teppiche', GE, W, F] };
+export const GRUPPEN = { bilder: ['Leichte Bilder', 'Hexen und Zauberer', 'Feen und Elfen', 'Märchen', 'Tiere', 'Vögel und Falter', 'Meer', 'Dinos und Drachen', 'Fahrzeuge', 'Weltall', 'Leckereien', 'Garten', 'Orte', 'Durchs Jahr'], muster: [E, K, BL, S, G, 'Mosaik', 'Teppiche', GE, W, F] };
