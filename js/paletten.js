@@ -24,7 +24,18 @@ export const PALETTEN = {
     'Pflaume und Gold': '#5c1c50 #90307c #e0a83c #c45c94 #38144c #f4d48c #742c94 #f8e8dc',
     'Beerenkorb': '#8c1444 #d42c5c #4c2c8c #f0648c #2c1c5c #a83c9c #6c9c4c #fcd8dc',
     'Wüstenabend': '#d88c5c #b85c3c #f0c08c #7c4c6c #4c5c8c #e8a47c #a8bca4 #fcecd0',
-    'Blau auf Blau': '#10307c #2058c0 #4c90ec #90c0f8 #083c5c #2c88a8 #6878d8 #dcecff'
+    'Blau auf Blau': '#10307c #2058c0 #4c90ec #90c0f8 #083c5c #2c88a8 #6878d8 #dcecff',
+    'Wiener Gold': '#c89c2c #ecd078 #7c5418 #1c1a20 #2c6c5c #a83c2c #f8ecc8 #4c5c94',
+    'Bauhaus': '#d4281c #1c4ca0 #f4c41c #1a1a1e #f4ecdc #8c8c90 #e8743c #2c6c5c',
+    'Indigo und Papier': '#142850 #28508c #6c90b8 #b8ccd8 #f4ecd8 #dcc498 #b8402c #40404c',
+    'Petrol und Kupfer': '#0c3c44 #1c6c74 #5ca4a4 #b86434 #e09c64 #f4dcc0 #3c2420 #94b4a8',
+    'Rotwein': '#3c0c1c #741c34 #a83c4c #d88c84 #f0d4c4 #5c4c3c #b08c5c #1c1418',
+    'Nebelmorgen': '#5c6c7c #8c9ca8 #bcc8cc #e4e8e4 #a8a08c #d4c4a8 #6c7c6c #f8f4ec',
+    'Sepia': '#2c1c10 #5c3c24 #8c6440 #b89068 #dcc098 #f4e8d0 #744c2c #a87c50',
+    'Tinte und Silber': '#16181e #343a46 #5c6474 #8c94a4 #b8c0cc #dce0e8 #f8f8fc #2c4c74',
+    'Absinth': '#1c2c14 #4c6c1c #8cac2c #c8d864 #f0f4b8 #2c5c4c #d8a42c #14181c',
+    'Riviera': '#0c5c8c #2ca4bc #9cdcd8 #f8f0dc #f4b46c #e8705c #b84464 #345c4c',
+    'Alter Garten': '#4c5c3c #84946c #b8c0a0 #d8a8a0 #b46c74 #744858 #ece0cc #c8a860'
 };
 for (const k in PALETTEN) { PALETTEN[k] = PALETTEN[k].split(' '); }
 const hell = f => { const n = parseInt(f.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11; };

@@ -38,7 +38,7 @@ export class Figur extends Bild {
         this.f(c, F, { ring: k }).fest(SCHATTEN, zu('-130,-160! 130,-160! 130,-40! 104,-30 60,-46 0,-50 -60,-46 -104,-30 -130,-40!'), F);
         const r = o.rouge || 'rgba(244,84,110,.20)'; this.fest(r, oval(66 + t * 14, 58, 20 - t * 5, 11), F).fest(r, oval(-66 + t * 14, 58, 20 + t * 5, 11), F);
         if (o.sprossen) { for (const [x, y] of [[-70, 48], [-58, 56], [-48, 46], [48, 46], [58, 56], [70, 48]]) { this.fest('#b8683c', oval(x + t * 14, y, 2.6, 2.6)); } }
-        for (const v of [-1, 1]) { this.rein(v * 47 + t * 14, 12, 1.12, 0, v, 1 - Math.max(0, v * t) * .22).auge1(v, au).raus(); }
+        for (const v of [-1, 1]) { this.rein(v * 47 + t * 14, 12, o.auge || 1.12, 0, v, 1 - Math.max(0, v * t) * .22).auge1(v, au).raus(); }
         const nx = t * 20; this.st(t < -.1 ? `${nx + 5},58,0 ${nx - 1},65,3.2 ${nx - 6},61,0` : `${nx - 5},58,0 ${nx + 1},65,3.2 ${nx + 6},61,0`, '#a8505c').fest('rgba(255,255,255,.5)', oval(nx + t * 2, 50, 2.6, 5));
         this.rein(t * 17, 0, 1, 0, 1, 1 - Math.abs(t) * .12); const l = o.lippen || '#dc4c68', d = '#7c1c38';
         if (o.mund === 'offen') { this.zu({ d: zu('-22,85! -10,87 0,86 10,87 22,85! 15,104 0,111 -15,104'), c: d, s: 1 }).fest('#ffffff', zu('-18,86! 0,88 18,86! 14,92 -14,92')).fest('#f07c8c', zu('-11,103 0,99 11,103 0,109')).st('-25,84,1 -10,86,3 0,85,2.4 10,86,3 25,84,1', d); }
